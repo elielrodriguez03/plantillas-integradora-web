@@ -22,18 +22,35 @@ public class ConexionBot extends TelegramLongPollingBot {
 
     @Override
     public String getBotUsername() {
-        // ← ÚNICA LÍNEA QUE SE CAMBIA: el nombre de tu bot, sin la @
+        // -> UNICA LINEA QUE SE CAMBIA: el nombre de tu bot, sin la @
         return "AQUI_VA_EL_NOMBRE_DE_TU_BOT";
     }
 
     @Override
     public String getBotToken() {
         // El token se lee del archivo token.txt (ese archivo NO se sube a GitHub).
+        // El archivo va en la carpeta bot-telegram, junto al pom.xml.
         try {
-            return Files.readString(Path.of("token.txt")).trim();
+            return Files.readString(buscarArchivo("token.txt")).trim();
         } catch (IOException e) {
-            throw new RuntimeException("No se encontró el archivo token.txt en la carpeta del proyecto.");
+            throw new RuntimeException("No se encontró el archivo token.txt. Va en la carpeta bot-telegram, junto al pom.xml.");
         }
+    }
+
+    // Busca un archivo de configuracion en la carpeta desde donde se
+    // corre el programa y, si ahi no esta, dentro de bot-telegram.
+    // Asi funciona igual si abriste el proyecto en la carpeta
+    // bot-telegram o en la carpeta del repositorio completo.
+    static Path buscarArchivo(String nombre) {
+        Path directo = Path.of(nombre);
+        if (Files.exists(directo)) {
+            return directo;
+        }
+        Path enBotTelegram = Path.of("bot-telegram", nombre);
+        if (Files.exists(enBotTelegram)) {
+            return enBotTelegram;
+        }
+        return directo;
     }
 
     @Override

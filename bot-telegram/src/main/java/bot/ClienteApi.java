@@ -53,8 +53,22 @@ public class ClienteApi {
         return respuesta.body();
     }
 
+    // Lee un archivo de configuracion buscandolo en la carpeta desde
+    // donde se corre el programa y, si ahi no esta, dentro de la
+    // carpeta bot-telegram (junto al pom.xml, ahi van estos archivos).
+    private String leerArchivo(String nombre) throws IOException {
+        Path ruta = Path.of(nombre);
+        if (!Files.exists(ruta)) {
+            Path alterna = Path.of("bot-telegram", nombre);
+            if (Files.exists(alterna)) {
+                ruta = alterna;
+            }
+        }
+        return Files.readString(ruta).trim();
+    }
+
     public int post(String ruta, String json) throws IOException, InterruptedException {
-        String credenciales = Files.readString(Path.of("credenciales.txt")).trim();
+        String credenciales = leerArchivo("credenciales.txt");
         String basic = Base64.getEncoder().encodeToString(credenciales.getBytes());
 
         HttpRequest peticion = HttpRequest.newBuilder()
