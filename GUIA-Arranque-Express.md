@@ -46,12 +46,15 @@ En `api-express/app.js`:
 4. En `servicio-auxiliar/app.js`, cambia la regla del ejemplo (los
    descuentos) por la regla de tu dominio.
 
-## 4. Conecta tu API con el auxiliar
+## 4. Tu API con el auxiliar
 
-Usa el patron que viene marcado al final del `app.js` de tu API: con
-`fetch` le pides el dato al auxiliar (su URL sale de la variable AUX_URL)
-y todo va dentro de un try/catch. Si el auxiliar no responde, tu API
-responde sin ese dato y ya, no truena.
+El GET de ejemplo ya viene conectado: fijate en la funcion
+`conDescuento()` del `app.js` de tu API. Con `fetch` le pide el
+descuento al auxiliar (su URL sale de la variable AUX_URL) dentro de
+un try/catch, y el precio final queda dentro del JSON que responde
+tu API. Cuando un endpoint tuyo necesite un dato del auxiliar, copia
+ese mismo patron. Si el auxiliar no responde, tu API responde sin
+ese dato y ya, no truena.
 
 La prueba de que quedo bien: apaga el auxiliar y tu API tiene que seguir
 respondiendo; prendelo y el dato del auxiliar tiene que venir en la

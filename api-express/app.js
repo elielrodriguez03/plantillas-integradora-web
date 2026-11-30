@@ -6,6 +6,8 @@
 //    - El middleware de Basic Auth (plomeria, no se modifica).
 //    - Un endpoint GET de ejemplo con el patron completo
 //      (consulta a la BD, respuesta JSON).
+//    - La conexion con el servicio auxiliar, aplicada en ese
+//      GET: cada elemento sale con su precio final.
 //
 //  Tu trabajo, en orden:
 //    1. Cambia "recurso" por TU recurso en las rutas.
@@ -13,7 +15,8 @@
 //       1 a muchos) y ajusta las consultas SQL marcadas.
 //    3. Completa el GET por id, el GET de la relacion y el
 //       POST siguiendo los patrones marcados.
-//    4. Conecta el servicio auxiliar donde va marcado.
+//    4. En tus endpoints, aplica el mismo patron de conexion
+//       con el auxiliar que trae el GET de ejemplo.
 //
 //  Si todavia no conectas la BD, el GET de ejemplo trae datos
 //  de muestra en memoria para que puedas avanzar con el resto.
@@ -70,15 +73,54 @@ app.get("/", (req, res) => {
 //
 // Por ahora responde datos de muestra. Cuando tus tablas existan,
 // borra los datos de muestra y descomenta la consulta.
+//
+// Ademas, este ejemplo YA trae la conexion con el servicio
+// auxiliar: cada elemento pasa por conDescuento() antes de
+// responderse, y sale con precioFinal y descuentoPorcentaje.
+
+// Le pregunta al servicio auxiliar el descuento de UN elemento
+// y devuelve el elemento con dos campos mas: precioFinal y
+// descuentoPorcentaje. Si el auxiliar no responde, el elemento
+// sale con su precio normal (la API no truena por el auxiliar).
+async function conDescuento(elemento) {
+  const resultado = {
+    ...elemento,
+    precioFinal: elemento.precio,
+    descuentoPorcentaje: 0
+  };
+
+  try {
+    const url = AUX_URL + "/api/descuento?precio=" + elemento.precio
+      + "&categoria=" + encodeURIComponent(elemento.categoria);
+    const respuesta = await fetch(url);
+    if (respuesta.ok) {
+      const datos = await respuesta.json();
+      resultado.precioFinal = datos.precioFinal;
+      resultado.descuentoPorcentaje = datos.porcentaje;
+    }
+  } catch (error) {
+    // El auxiliar no respondio: se queda el precio normal.
+    resultado.aviso = "Servicio de descuentos no disponible";
+  }
+
+  return resultado;
+}
+
 app.get("/api/recurso", async (req, res) => {
   // const pool = require("./db");
   // const [filas] = await pool.query("SELECT * FROM tu_tabla");
   // res.json(filas);
 
-  res.json([
-    { id: 1, nombre: "Ejemplo 1" },
-    { id: 2, nombre: "Ejemplo 2" }
-  ]);
+  const datosMuestra = [
+    { id: 1, nombre: "Ejemplo 1", precio: 500, categoria: "Electronica" },
+    { id: 2, nombre: "Ejemplo 2", precio: 300, categoria: "Hogar" }
+  ];
+
+  const lista = [];
+  for (const elemento of datosMuestra) {
+    lista.push(await conDescuento(elemento));
+  }
+  res.json(lista);
 });
 
 // --------------------------------------------------------
@@ -112,20 +154,13 @@ app.get("/api/recurso", async (req, res) => {
 // --------------------------------------------------------
 
 // --------------------------------------------------------
-//  CONEXION CON EL SERVICIO AUXILIAR (patron)
-//  Cuando un endpoint tuyo necesite el dato del auxiliar:
-//
-//    try {
-//      const respuesta = await fetch(
-//        AUX_URL + "/api/tu-endpoint?dato=" + valor);
-//      if (respuesta.ok) {
-//        const datos = await respuesta.json();
-//        // usa datos aqui para completar tu respuesta
-//      }
-//    } catch (error) {
-//      // El auxiliar no respondio: responde SIN ese dato.
-//      // Tu API no debe tronar por culpa del auxiliar.
-//    }
+//  CONEXION CON EL SERVICIO AUXILIAR
+//  Ya viene aplicada en el GET de ejemplo de arriba: la
+//  funcion conDescuento() le pregunta al auxiliar con fetch
+//  (la URL sale de AUX_URL) dentro de un try/catch, y si el
+//  auxiliar no responde, el elemento sale con su precio
+//  normal. Cuando un endpoint tuyo necesite un dato del
+//  auxiliar, copia ese mismo patron.
 // --------------------------------------------------------
 
 app.listen(PORT, () => {

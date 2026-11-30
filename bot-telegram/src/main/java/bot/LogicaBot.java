@@ -82,8 +82,17 @@ public class LogicaBot {
             JSONObject e = elementos.getJSONObject(i);
             // -> AJUSTA: los campos de TU objeto
             sb.append(e.getInt("id")).append(". ")
-              .append(e.getString("nombre"))
-              .append("\n");
+              .append(e.getString("nombre"));
+            // El ejemplo trae precio y precioFinal (ese ultimo lo
+            // calculo el servicio auxiliar y la API lo incluyo).
+            if (e.has("precio")) {
+                sb.append(" $").append(e.getInt("precio"));
+            }
+            if (e.has("precioFinal") && e.has("precio")
+                    && e.getInt("precioFinal") != e.getInt("precio")) {
+                sb.append(" -> $").append(e.getInt("precioFinal"));
+            }
+            sb.append("\n");
         }
         return sb.toString();
     }
