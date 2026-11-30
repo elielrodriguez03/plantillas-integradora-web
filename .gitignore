@@ -1,0 +1,6 @@
+node_modules/
+*.zip
+.env
+token.txt
+credenciales.txt
+target/

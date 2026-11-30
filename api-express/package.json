@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2","mysql2":"^3.11.0"},"description":"Arranque de la API principal en Express para la integradora. Reemplaza el recurso de ejemplo por el tuyo.","main":"app.js","name":"api-principal-express","scripts":{"start":"node app.js"},"version":"1.0.0"}
