@@ -71,7 +71,7 @@ pero el de agregar te va a regresar 401.
 El comando `listar` ya esta resuelto: fijate en el patron, porque
 `buscar` y `agregar` se arman igual. En los comentarios de cada metodo
 vienen los pasos. Lo que tienes que ajustar a tu API son las rutas
-(por ejemplo `/api/productos`) y los nombres de los campos de tu JSON.
+(por ejemplo `/api/recurso`, la del ejemplo) y los nombres de los campos de tu JSON.
 
 ## Si algo no sale
 

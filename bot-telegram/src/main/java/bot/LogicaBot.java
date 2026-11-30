@@ -67,8 +67,10 @@ public class LogicaBot {
     //  arreglo y armar el texto linea por linea.
     // --------------------------------------------------------
     private String listar() throws Exception {
-        // -> AJUSTA: la ruta de TU recurso (ej. /api/libros, /api/mascotas)
-        String json = api.get("/api/productos");
+        // Esta es la ruta de ejemplo que trae la API esqueleto.
+        // -> AJUSTA: cuando construyas la tuya, pon aqui la ruta de TU recurso
+        //    (ej. /api/libros, /api/mascotas).
+        String json = api.get("/api/recurso");
         if (json == null) {
             // La API respondio 404: esa ruta no existe en TU API.
             return "La API no encontro esa ruta. Revisa que la ruta de listar sea la de tu API.";
@@ -91,7 +93,7 @@ public class LogicaBot {
     //  El usuario escribe: buscar 1
     //  Pasos:
     //    1. Separa el texto con split(" ") y toma el id.
-    //    2. Pide api.get("/api/productos/" + id)  (tu ruta).
+    //    2. Pide api.get("/api/recurso/" + id)  (la ruta de ejemplo; ajusta a la tuya).
     //    3. Si ClienteApi devuelve null, la API respondio 404:
     //       contesta que no se encontro.
     //    4. Si hay JSON, leelo con new JSONObject(json) y
@@ -111,7 +113,7 @@ public class LogicaBot {
     //       con split(",").
     //    2. Arma el JSON con new JSONObject() y put(...)
     //       por cada campo.
-    //    3. Manda api.post("/api/productos", json.toString())
+    //    3. Manda api.post("/api/recurso", json.toString())
     //       (tu ruta). ClienteApi ya pone el Basic Auth solo,
     //       leyendo tu archivo credenciales.txt.
     //    4. Segun el codigo que devuelva, contesta:
