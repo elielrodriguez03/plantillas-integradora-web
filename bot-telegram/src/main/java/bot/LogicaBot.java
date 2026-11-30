@@ -69,6 +69,10 @@ public class LogicaBot {
     private String listar() throws Exception {
         // -> AJUSTA: la ruta de TU recurso (ej. /api/libros, /api/mascotas)
         String json = api.get("/api/productos");
+        if (json == null) {
+            // La API respondio 404: esa ruta no existe en TU API.
+            return "La API no encontro esa ruta. Revisa que la ruta de listar sea la de tu API.";
+        }
         JSONArray elementos = new JSONArray(json);
 
         StringBuilder sb = new StringBuilder("Elementos:\n");
